@@ -1,0 +1,221 @@
+PROMPT 3 — Frontend PWA Scaffold (React + TypeScript + Tailwind + Clean Architecture)
+
+Goal: Create a complete frontend skeleton for ProctoCore using:
+
+React 18 + TypeScript + Vite
+
+TailwindCSS
+
+Mobile-first responsive UI
+
+PWA support (manifest + service worker)
+
+Clean architecture structure
+
+Reusable UI components
+
+Camera + screen recorder placeholder (no real upload logic yet)
+
+Environment-ready API client
+
+The project must build and run on Replit out-of-the-box.
+
+Functional Requirements for this Scaffold
+
+Do NOT build exam logic or AI proctoring yet.
+
+This step only gives:
+
+1. Project structure
+src/
+  app/
+    router/
+    providers/
+  modules/
+    auth/
+    exams/
+    video/
+  components/
+    ui/
+  hooks/
+  layouts/
+  services/
+  utils/
+public/
+
+2. Base screens
+
+/ — Landing (simple “ProctoCore” intro)
+
+/login — login form UI only
+
+/dashboard — placeholder (protected)
+
+/exam/:id — exam session page with:
+
+Camera preview box
+
+Screen-share preview placeholder
+
+Start Recording button (works)
+
+Stop Recording button (works)
+
+Shows chunk count increasing
+→ no API upload here, only local logic
+
+3. Camera + Screen Recorder Module
+
+Must include:
+
+MediaRecorder logic
+
+chunk creation every 5 seconds
+
+store chunks in state
+
+console.log chunk metadata
+→ backend integration will come in Prompt 4.
+
+4. API Client Layer
+
+Create:
+
+/services/apiClient.ts using Axios
+
+automatic JWT attach (token placeholder)
+
+error handling interceptor
+
+env-based config:
+
+VITE_API_BASE_URL
+
+5. UI/UX
+
+Minimal but clean and premium
+
+Tailwind-enabled
+
+Reusable UI components:
+
+Button
+
+Card
+
+Input
+
+Loader
+
+TopNav
+
+LayoutShell
+
+6. PWA Support
+
+Add:
+
+manifest.json
+
+service-worker.js
+
+icons placeholder
+
+register service worker in main.tsx
+
+7. Routing
+
+Using React Router v6.22+
+
+public + private routes
+
+redirect unauthenticated user
+
+8. State Management
+
+Use a lightweight approach:
+
+React Context for AuthContext
+
+simple hooks: useAuth, useRecording, useScreenShare
+
+ACCEPTANCE CRITERIA
+
+When I run this in Replit:
+
+✔ Project boots with npm run dev
+✔ Tailwind works
+✔ /exam/:id opens
+✔ Camera on/off works
+✔ MediaRecorder starts and pushes chunks to UI
+✔ No backend connection needed
+✔ Clean folder structure
+✔ Service worker registers
+✔ API client is environment-ready
+✔ Components, hooks, layouts are modular
+✔ No heavy libraries unless required
+
+WHAT TO GENERATE
+
+If Replit cannot auto-create files, print every file path + full content so I can paste them manually.
+
+Files must include:
+
+1. Vite config (TypeScript)
+2. Tailwind config
+3. postcss config
+4. index.html
+5. src/main.tsx
+6. src/app/providers/AuthProvider.tsx
+7. src/app/router/AppRouter.tsx
+8. src/modules/video/ recorder hooks
+
+useCameraRecorder.ts
+
+useScreenRecorder.ts
+
+9. pages
+
+LandingPage
+
+LoginPage
+
+DashboardPage
+
+ExamSessionPage (with camera/screen preview + chunk counter)
+
+10. components/ui/
+
+Button.tsx
+
+Input.tsx
+
+Card.tsx
+
+Loader.tsx
+
+Navbar.tsx
+
+11. PWA
+
+public/manifest.json
+
+public/service-worker.js
+
+12. utils/
+
+helpers
+
+localStorage utils
+
+token utils
+
+OUTPUT FORMAT
+
+Just generate the project skeleton as text files.
+
+SPECIAL NOTE
+
+Keep the design clean, minimal, and future-proof.
+Do not implement business logic (exam flow, AI checks, uploads).
+This is only the base foundation.

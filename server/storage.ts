@@ -222,4 +222,133 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database implementation using Drizzle ORM
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import {
+  organizations,
+  users,
+  exams,
+  examSessions,
+  auditLogs,
+} from "@shared/schema";
+
+export class DatabaseStorage implements IStorage {
+  // Organization methods
+  async getOrganization(id: string): Promise<Organization | undefined> {
+    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
+    return org || undefined;
+  }
+
+  async createOrganization(insertOrg: InsertOrganization): Promise<Organization> {
+    const [org] = await db.insert(organizations).values(insertOrg).returning();
+    return org;
+  }
+
+  async updateOrganization(id: string, data: Partial<InsertOrganization>): Promise<Organization | undefined> {
+    const [org] = await db
+      .update(organizations)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(organizations.id, id))
+      .returning();
+    return org || undefined;
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUsersByOrganization(orgId: string): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.orgId, orgId));
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUser(id: string, data: Partial<InsertUser>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  // Exam methods
+  async getExam(id: string): Promise<Exam | undefined> {
+    const [exam] = await db.select().from(exams).where(eq(exams.id, id));
+    return exam || undefined;
+  }
+
+  async getExamsByOrganization(orgId: string): Promise<Exam[]> {
+    return await db.select().from(exams).where(eq(exams.orgId, orgId));
+  }
+
+  async createExam(insertExam: InsertExam): Promise<Exam> {
+    const [exam] = await db.insert(exams).values(insertExam).returning();
+    return exam;
+  }
+
+  async updateExam(id: string, data: Partial<InsertExam>): Promise<Exam | undefined> {
+    const [exam] = await db
+      .update(exams)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(exams.id, id))
+      .returning();
+    return exam || undefined;
+  }
+
+  // Exam session methods
+  async getExamSession(id: string): Promise<ExamSession | undefined> {
+    const [session] = await db.select().from(examSessions).where(eq(examSessions.id, id));
+    return session || undefined;
+  }
+
+  async getExamSessionsByExam(examId: string): Promise<ExamSession[]> {
+    return await db.select().from(examSessions).where(eq(examSessions.examId, examId));
+  }
+
+  async getExamSessionsByStudent(studentId: string): Promise<ExamSession[]> {
+    return await db.select().from(examSessions).where(eq(examSessions.studentId, studentId));
+  }
+
+  async createExamSession(insertSession: InsertExamSession): Promise<ExamSession> {
+    const [session] = await db.insert(examSessions).values(insertSession).returning();
+    return session;
+  }
+
+  async updateExamSession(id: string, data: Partial<InsertExamSession>): Promise<ExamSession | undefined> {
+    const [session] = await db
+      .update(examSessions)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(examSessions.id, id))
+      .returning();
+    return session || undefined;
+  }
+
+  // Audit log methods
+  async createAuditLog(insertLog: InsertAuditLog): Promise<AuditLog> {
+    const [log] = await db.insert(auditLogs).values(insertLog).returning();
+    return log;
+  }
+
+  async getAuditLogsBySession(sessionId: string): Promise<AuditLog[]> {
+    return await db
+      .select()
+      .from(auditLogs)
+      .where(eq(auditLogs.sessionId, sessionId))
+      .orderBy(auditLogs.timestamp);
+  }
+}
+
+// Use DatabaseStorage for production
+export const storage = new DatabaseStorage();

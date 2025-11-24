@@ -1,7 +1,8 @@
 import { Request, Response } from "express";
 import { ResponseFormatter } from "../utils/responseFormatter";
 import { config } from "../config";
-import { getDatabase } from "../db/connection";
+import { db } from "../db";
+import { sql } from "drizzle-orm";
 
 /**
  * Health check controller
@@ -10,15 +11,26 @@ import { getDatabase } from "../db/connection";
 export class HealthController {
   /**
    * GET /api/v1/health
-   * Basic health check endpoint
+   * Basic health check endpoint with database ping
    */
   static async checkHealth(req: Request, res: Response): Promise<Response> {
+    let dbConnected = false;
+    
+    try {
+      await db.execute(sql`SELECT 1`);
+      dbConnected = true;
+    } catch (error) {
+      // Database not connected, but don't fail the health check
+      dbConnected = false;
+    }
+
     return ResponseFormatter.success(res, {
       ok: true,
       env: config.nodeEnv,
       timestamp: new Date().toISOString(),
       service: "ProctoCore API",
       version: "1.0.0",
+      database: dbConnected ? "connected" : "disconnected",
     });
   }
 
@@ -31,8 +43,7 @@ export class HealthController {
     let dbError = null;
 
     try {
-      const db = await getDatabase();
-      await db.raw("SELECT 1");
+      await db.execute(sql`SELECT 1`);
       dbStatus = "connected";
     } catch (error) {
       dbStatus = "disconnected";
