@@ -1,0 +1,62 @@
+PROMPT 1 — Project Foundation (MySQL, Web-first PWA, YouTube testing mode)
+
+I am building ProctoCore — a mobile-friendly, web-first proctored exam SaaS (Students, Organizations, Admin).
+For testing mode use YouTube unlisted uploads, but the architecture must be pluggable so we can switch to S3 later without rewriting business logic.
+
+Important technical decisions:
+
+Backend: Node.js + Express (clean, layered architecture)
+
+DB: MySQL — database name: protocore, DB user and password for testing: use root / 8858 (production will use secrets)
+
+Frontend: React (web-first Progressive Web App, mobile-friendly) + TailwindCSS
+
+Auth: JWT (access + refresh tokens)
+
+Video: MediaRecorder + chunked uploads; VideoStorageService must support YouTube now and S3 later
+
+API versioning: /api/v1
+
+Multi-tenant: organization isolation via org_id
+
+Directory layout must follow clean architecture (controllers → services → repositories → models)
+
+Add a separate, composable “Proctor Engine” module for future AI features (face/liveness/gaze)
+
+Your task: generate a complete, enterprise-ready architecture overview and folder structure for backend + frontend that can be used to scaffold a working project on Replit. Do not generate implementation code yet.
+
+Your reply must include:
+
+High-level architecture diagram (text form) showing components and data flow (frontend PWA → backend → MySQL → VideoStorageService[YouTube] → Org webhook/email).
+
+Enterprise folder structure for:
+
+Backend (separate folders for controllers, services, repositories, models, migrations, config, utils, proctor-engine, video-storage-plugins)
+
+Frontend (React PWA structure with pages, components, hooks, services, media-capture, offline support)
+
+Environment variable list specifically tuned for testing (include MYSQL_DB=protocore, MYSQL_PASS=8858), plus placeholders for YouTube API and JWT secrets. Also include notes about which ones are secrets and how to store them (Replit secrets / env).
+
+A pluggable VideoStorageService contract: describe the interface (uploadChunk, finalizeUpload, getPublicLink, deleteVideo) and explain how to implement a YouTube plugin now and swap to S3 later.
+
+RBAC & Auth approach (JWT claims, roles, refresh tokens, short exam tokens, QR session tokens).
+
+Proctoring telemetry & audit design (heartbeat events, signed event chains, visibilitychange, face-detection booleans).
+
+Reasons for each top-level folder — 1–2 lines explaining purpose and why it exists for maintainability over 10 years.
+
+Quick security & privacy notes emphasizing that using YouTube is only allowed in testing and must be Unlisted with consent; production must use private storage/S3 and proper retention/consent policies.
+
+Acceptance criteria for this step (what to consider “done” for the architecture + folder structure).
+
+Constraints / Requirements
+
+Web-first PWA but mobile experience must be excellent (responsive, camera-first UI, offline resilience for intermittent networks).
+
+Testing DB creds: MYSQL_DB=protocore, password 8858. (Add a short note: never commit this to source; store as env secret for Replit or CI).
+
+Make the architecture modular and team-friendly for the next 10 years.
+
+Output format: Use numbered sections and code-block style folder trees. Keep it actionable and crisp.
+
+Do not start writing backend or frontend code yet. Only produce architecture, folder structure, env list, interfaces, and explanations so I can paste this into Replit and then ask for the next prompt.

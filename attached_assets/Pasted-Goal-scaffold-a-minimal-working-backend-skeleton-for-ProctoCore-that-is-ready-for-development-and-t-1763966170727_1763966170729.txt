@@ -1,0 +1,159 @@
+Goal: scaffold a minimal working backend skeleton for ProctoCore that is ready for development and testing on Replit.
+This should be a runnable Node.js + Express project with a clean layered architecture (controllers → services → repositories → models), PostgreSQL connection to database protocore (test password 8858), JWT auth placeholders, and a pluggable VideoStorageService interface (YouTube plugin stub). Do not implement exam business logic yet.
+
+When finished the project must run locally on Replit with npm run dev and respond on /api/v1/health with:
+
+{ "ok": true, "env": "development" }
+
+
+Non-functional constraints
+
+Use Node 20 or latest stable LTS.
+
+Use ESM import style.
+
+Keep code minimal but idiomatic and well-structured.
+
+Add ESLint + Prettier config.
+
+Include Dockerfile and a replit.nix or Replit-friendly run script if useful.
+
+Database choice (for this scaffold): PostgreSQL
+
+DB name: protocore
+
+Test DB password: 8858
+
+Use pg for connection and knex for migrations (or explain how to swap to Prisma later).
+
+What to generate (scaffold only):
+
+package.json with scripts:
+
+dev (nodemon)
+
+start (node)
+
+lint
+
+migrate
+
+Basic Express server entry: src/index.js (or src/server.js) that:
+
+loads .env
+
+connects to PostgreSQL using a single db module (src/db/connection.js)
+
+mounts /api/v1 router
+
+exposes /api/v1/health for sanity check
+
+Config files:
+
+src/config/index.js exporting typed config from env (JWT secrets, PG_* etc)
+
+.env.example including:
+
+PG_HOST=localhost
+PG_PORT=5432
+PG_USER=postgres
+PG_PASS=8858
+PG_DB=protocore
+PORT=4000
+JWT_SECRET=changeme
+JWT_REFRESH_SECRET=changeme_refresh
+YOUTUBE_API_KEY=
+YOUTUBE_CLIENT_ID=
+YOUTUBE_CLIENT_SECRET=
+NODE_ENV=development
+
+
+Add a short note at top of .env.example: do not commit real passwords — use Replit secrets.
+
+Database connection + migration setup:
+
+src/db/connection.js using pg and exports a simple query interface (or instantiate a knex client).
+
+knexfile.js configured for development using env variables.
+
+migrations/ with a migration file (SQL or knex) to create minimal tables: users, organizations, exams, exam_sessions, audit_logs. (DDL only; simple, safe schema.)
+
+npm run migrate runs knex migrations (or a small node script that runs them).
+
+Folder skeleton (create files with minimal content and TODO markers):
+
+src/controllers/ (health.controller.js, auth.controller.js stub)
+
+src/services/ (auth.service.js stub, videoStorage/index.js interface)
+
+src/repositories/ (user.repo.js stub)
+
+src/models/ (user.model.js — lightweight schema description only)
+
+src/middlewares/ (errorHandler.js, auth.middleware.js (JWT skeleton), rateLimiter.js using express-rate-limit)
+
+src/utils/ (logger.js using winston, responseFormatter.js, validator.js)
+
+src/plugins/video-storage/youtube.plugin.js — stub that implements the VideoStorageService interface methods with TODOs; it should not call YouTube yet but should return mocked successful responses for testing (e.g., finalizeUpload returns { publicUrl: "https://youtu.be/FAKEID" }).
+
+src/proctor-engine/ — empty module with README explaining future AI hooks and event contract
+
+src/routes/v1 — router wiring for health, auth stubs, and a placeholder /video/test-upload endpoint that calls the VideoStorageService stub and returns the mocked URL.
+
+Logging and error handling:
+
+Winston logger with console transport and structured logs (timestamp / level / message).
+
+Centralized error handler that returns standardized JSON errors with status, message, and details fields.
+
+Security basics:
+
+Helmet, CORS configured (allow localhost / Replit host), rate-limiter middleware.
+
+Use express-validator or joi in one example route for input validation.
+
+Development conveniences:
+
+README.md with run instructions for Replit (how to set secrets, how to run migrations, how to run dev).
+
+.env.example as above.
+
+Postman collection stub (JSON) or a curl example for the health endpoint and the test video upload endpoint.
+
+VideoStorageService contract (must be present as an interface file and used by the test route):
+
+Methods:
+
+uploadChunk(sessionId: string, chunk: Buffer, index: number): Promise<{ ok: boolean, chunkId: string }>
+
+finalizeUpload(sessionId: string): Promise<{ ok: boolean, publicUrl: string }>
+
+getPublicLink(videoId: string): Promise<string>
+
+deleteVideo(videoId: string): Promise<boolean>
+
+Implement a youtube.plugin.js that mocks the behavior (return deterministic fake IDs) and logs actions. Include clear TODO comments where the real YouTube API calls would go.
+
+Acceptance criteria for Prompt 2 (what "done" looks like):
+
+Running npm run dev on Replit boots the server and /api/v1/health returns:
+
+{ "ok": true, "env": "development" }
+
+
+The placeholder endpoint /api/v1/video/test-upload calls the video plugin and returns:
+
+{ "ok": true, "publicUrl": "https://youtu.be/FAKEID" }
+
+
+Migrations folder contains SQL or knex migrations to create minimal tables and npm run migrate applies them to protocore DB (or logs instructions if running on Replit without DB connection).
+
+README clearly explains how to set PG_DB=protocore and PG_PASS=8858 as secrets on Replit.
+
+Code is linted and has ESLint/Prettier configs.
+
+Important: Do not implement exam logic, proctoring ML, or frontend in this step. Keep scope narrow to a clean backend skeleton that can be extended. Include TODO comments and clear next steps in the README.
+
+Output: create the full project scaffold (files & folders). If unable to create files on Replit automatically, print each file's path and its full contents so I can paste them. Keep everything well-formatted and ready to run.
+
+Security reminder (for the scaffold): include a short note in README and .env.example: do not commit PG_PASS=8858 or any real secrets into source control; use Replit secrets or environment variables.
