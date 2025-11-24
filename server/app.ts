@@ -8,6 +8,10 @@ import express, {
 } from "express";
 
 import { registerRoutes } from "./routes";
+import { helmetConfig, corsConfig } from "./middlewares/security";
+import { apiLimiter } from "./middlewares/rateLimiter";
+import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
+import { logger } from "./utils/logger";
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -22,18 +26,37 @@ export function log(message: string, source = "express") {
 
 export const app = express();
 
+// ==========================================
+// Security Middleware
+// ==========================================
+app.use(helmetConfig);
+app.use(corsConfig);
+
+// ==========================================
+// Body Parsing
+// ==========================================
 declare module 'http' {
   interface IncomingMessage {
     rawBody: unknown
   }
 }
+
 app.use(express.json({
+  limit: "10mb", // Increase for video chunks
   verify: (req, _res, buf) => {
     req.rawBody = buf;
   }
 }));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: false, limit: "10mb" }));
 
+// ==========================================
+// Rate Limiting
+// ==========================================
+app.use("/api", apiLimiter);
+
+// ==========================================
+// Request Logging
+// ==========================================
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -58,6 +81,7 @@ app.use((req, res, next) => {
       }
 
       log(logLine);
+      logger.http(logLine);
     }
   });
 
@@ -67,15 +91,18 @@ app.use((req, res, next) => {
 export default async function runApp(
   setup: (app: Express, server: Server) => Promise<void>,
 ) {
+  // Register API routes
   const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+  // ==========================================
+  // Error Handlers (MUST be last)
+  // ==========================================
+  
+  // 404 handler
+  app.use(notFoundHandler);
 
-    res.status(status).json({ message });
-    throw err;
-  });
+  // Global error handler
+  app.use(errorHandler);
 
   // importantly run the final setup after setting up all the other routes so
   // the catch-all route doesn't interfere with the other routes
@@ -92,5 +119,6 @@ export default async function runApp(
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    logger.info(`ProctoCore API server listening on port ${port}`);
   });
 }
